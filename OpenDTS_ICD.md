@@ -12,7 +12,7 @@
 
 | Version No. | Date | Change Details | Author | Remarks |
 | :--- | :--- | :--- | :--- | :--- |
-| 0 | 10/05/2026 | Initial Release  | Shouvik M |  |
+| 0 | 15/Dec/2026 | Initial Release  | Shouvik M |  |
 | | | | | |
 
 ---
@@ -155,7 +155,7 @@ TODO: Mapping Diagram
 ---
 
 ## 3. Interface Security and Cryptography
-.
+Any type of security is out of scope for this version of the System. The intention at this stage is to enable the data transfer. The next version of the system will focus on the security.
 
 ---
 ---
@@ -173,5 +173,324 @@ TODO: Mapping Diagram
 ---
 
 ## 6.	RN-SIS Interactions Service
+This section defines the interface requirements between the Remote Node (RN) and the Secure Infrastructure Server (SIS).
 
+### 6.1. Secure Connection
+Security of the data transfer system is a significant concern. Sufficient security shall be provided to ensure that Remote Nodes communicate only with authorized Secure Infrastructure Servers and that data exchanged between the RN and SIS is protected against unauthorized modification, interception, or misuse.
 
+The OpenDTS architecture shall be designed to minimize communication vulnerabilities including:
+*	Unauthorized access to RN or SIS resources.
+*	Impersonation of Remote Nodes.
+*	Impersonation of Secure Infrastructure Servers.
+*	Man-in-the-middle attacks.
+*	Unauthorized data modification.
+*	Unauthorized retrieval of transferred content.
+
+The RN shall only establish connections with authorized SIS endpoints configured for the deployment.
+
+### 6.2.	Hypertext Transfer Protocol Secure (HTTPS) APIs
+The RN-SIS interface shall utilize Hypertext Transfer Protocol Secure (HTTPS).
+
+The SIS endpoint URL, transfer directories, authentication parameters, and transfer policies shall be configurable within the RN configuration.
+
+All OpenDTS communications shall occur through HTTPS.
+
+The following data representations may be used:
+
+#### 6.2.1	ASCII Mode
+Used for text-based content and metadata exchanges.
+#### 6.2.2	Binary Mode
+Used for package transfers, configuration transfers, software distribution, telemetry archives, and other binary content.
+
+### 6.3.	Data Transfer Model
+Data transfers shall support:
+
+*	Full file transfers.
+*	Partial file transfers.
+*	Resumable transfers.
+*	Integrity verification.
+*	Transfer status reporting.
+
+### 6.4. Standard HTTPS Methods
+The following HTTPS methods are supported.
+
+| Sl. No. |	Method | Description|
+| :--- | :--- | :--- |
+|1 | GET | Requests a representation of a resource |
+|2 | POST | Submits information to a resource |
+|3 | PUT | Updates an existing resource |
+|4 | DELETE | Removes a resource where applicable |
+
+### 6.5. OpenDTS Operation Types
+The following operation types are supported between RN and SIS.
+
+| Operation Type | Description |
+| :--- | :--- |
+| GetAvailableContent | Retrieve available content from SIS |
+| RequestContentTransfer | Request transfer of content from SIS to RN |
+| GetTransferState | Checks partial transfer status |
+| SubmitContent | Transfer content from RN to SIS |
+| PublishNodeInventory | Report RN inventory information |
+| PublishTransferStatus | Report transfer progress |
+| PublishValidationResult | Report content validation results |
+
+### 6.6. Common Headers
+The following headers are common across all OpenDTS operations.
+
+| Header | Value | Description |
+| :--- | :--- | :--- |
+| Authorization | Bearer <access-token>| Authentication token |
+| OperationType | <operation-type> | Requested OpenDTS operation|
+| X-Node-Id | <node-id> | Unique RN identifier |
+
+### 6.7. Generic Errors
+| Parameter | Description | Datatype |
+| :--- | :--- | :--- |
+| statusCode | Unique code to identify the error | Integer |
+| status | status of the operation | string |
+| message | error message from SIS | string |
+| errorInfo | detailed error message | string |
+
+### 6.8. API Structures
+
+#### 6.8.1. AuthorizationToken
+
+For this version of the release as any kind of security is out of scope. The Authorization Token will not be required. Any Random string value can be sent just to fill the API headers. On the next release the security will be introduced and that time the Authorization Token will be required. The Parameter is already introduced to make the changes minimal in the next release as a placeholder for now. This will be a separate Mechanism and not a standard OpenDTS Operation.
+
+#### 6.8.2.	GetAvailableContent
+ * API : 
+ * Description : 
+ * Reference :
+ * Sample URL : 
+ * Method :
+
+ ##### 6.8.2.1 Request Header
+| Header | Value | Description |
+| :--- | :--- | :--- |
+|Authorization | Bearer access-token | Authentication token received as part of Section 6.8.1 |
+| OperationType | GetAvailableContent | Specify that the RN is enquiring the list of Files and Folders at the SIS |
+| X-Node-Id | node-id | Unique RN identifier |
+| subFolder | folder-or-area | [Optional] To get the files information of particular sub folder/area on SIS. If this parameter is not provided, entire list of files on SIS including Inbound and Outbound areas will be provided. Subfolder accepts comma separated area names |
+
+ ##### 6.8.2.2 Request Body
+    None
+ ##### 6.8.2.3 Response Schema 
+ 
+| Parameter | Description | Datatype | Mandatory |
+| :--- | :--- | :--- | :--- |
+| name | name of the file/folder | string | yes |
+| type | Whether it is file or folder | string | yes |
+| size | File or folder size | Integer | yes |
+| timestamp | Created or updated time stamp value (Unix time stamp format) | Integer | yes |
+| path | Relative path from the tail number | string | yes | 
+| etag | Sha512 digest values for file (it is not applicable for folder) | string | no |
+| child | Contents of the folder (not applicable for type file) | Array of objects | no |
+
+ ##### 6.8.2.4 Sample Response JSON
+ TODO : Update ASAP
+ ##### 6.8.2.5 Response Codes
+ TODO : Update ASAP
+
+#### 6.8.3.	RequestContentTransfer
+ * API : 
+ * Description : 
+ * Reference :
+ * Sample URL : 
+ * Method :
+
+ ##### 6.8.2.1 Request Header
+| Header | Value | Description |
+| :--- | :--- | :--- |
+|Authorization | Bearer access-token | Authentication token received as part of Section 6.8.1 |
+| OperationType | GetAvailableContent | Specify that the RN is enquiring the list of Files and Folders at the SIS |
+| X-Node-Id | node-id | Unique RN identifier |
+| subFolder | folder-or-area | [Optional] To get the files information of particular sub folder/area on SIS. If this parameter is not provided, entire list of files on SIS including Inbound and Outbound areas will be provided. Subfolder accepts comma separated area names |
+
+ ##### 6.8.2.2 Request Body
+    None
+ ##### 6.8.2.3 Response Schema 
+ 
+| Parameter | Description | Datatype | Mandatory |
+| :--- | :--- | :--- | :--- |
+| name | name of the file/folder | string | yes |
+| type | Whether it is file or folder | string | yes |
+| size | File or folder size | Integer | yes |
+| timestamp | Created or updated time stamp value (Unix time stamp format) | Integer | yes |
+| path | Relative path from the tail number | string | yes | 
+| etag | Sha512 digest values for file (it is not applicable for folder) | string | no |
+| child | Contents of the folder (not applicable for type file) | Array of objects | no |
+
+ ##### 6.8.2.4 Sample Response JSON
+ TODO : Update ASAP
+ ##### 6.8.2.5 Response Codes
+ TODO : Update ASAP
+
+#### 6.8.4.	GetTransferState
+ * API : 
+ * Description : 
+ * Reference :
+ * Sample URL : 
+ * Method :
+
+ ##### 6.8.2.1 Request Header
+| Header | Value | Description |
+| :--- | :--- | :--- |
+|Authorization | Bearer access-token | Authentication token received as part of Section 6.8.1 |
+| OperationType | GetAvailableContent | Specify that the RN is enquiring the list of Files and Folders at the SIS |
+| X-Node-Id | node-id | Unique RN identifier |
+| subFolder | folder-or-area | [Optional] To get the files information of particular sub folder/area on SIS. If this parameter is not provided, entire list of files on SIS including Inbound and Outbound areas will be provided. Subfolder accepts comma separated area names |
+
+ ##### 6.8.2.2 Request Body
+    None
+ ##### 6.8.2.3 Response Schema 
+ 
+| Parameter | Description | Datatype | Mandatory |
+| :--- | :--- | :--- | :--- |
+| name | name of the file/folder | string | yes |
+| type | Whether it is file or folder | string | yes |
+| size | File or folder size | Integer | yes |
+| timestamp | Created or updated time stamp value (Unix time stamp format) | Integer | yes |
+| path | Relative path from the tail number | string | yes | 
+| etag | Sha512 digest values for file (it is not applicable for folder) | string | no |
+| child | Contents of the folder (not applicable for type file) | Array of objects | no |
+
+ ##### 6.8.2.4 Sample Response JSON
+ TODO : Update ASAP
+ ##### 6.8.2.5 Response Codes
+ TODO : Update ASAP
+
+#### 6.8.5.	SubmitContent
+ * API : 
+ * Description : 
+ * Reference :
+ * Sample URL : 
+ * Method :
+
+ ##### 6.8.2.1 Request Header
+| Header | Value | Description |
+| :--- | :--- | :--- |
+|Authorization | Bearer access-token | Authentication token received as part of Section 6.8.1 |
+| OperationType | GetAvailableContent | Specify that the RN is enquiring the list of Files and Folders at the SIS |
+| X-Node-Id | node-id | Unique RN identifier |
+| subFolder | folder-or-area | [Optional] To get the files information of particular sub folder/area on SIS. If this parameter is not provided, entire list of files on SIS including Inbound and Outbound areas will be provided. Subfolder accepts comma separated area names |
+
+ ##### 6.8.2.2 Request Body
+    None
+ ##### 6.8.2.3 Response Schema 
+ 
+| Parameter | Description | Datatype | Mandatory |
+| :--- | :--- | :--- | :--- |
+| name | name of the file/folder | string | yes |
+| type | Whether it is file or folder | string | yes |
+| size | File or folder size | Integer | yes |
+| timestamp | Created or updated time stamp value (Unix time stamp format) | Integer | yes |
+| path | Relative path from the tail number | string | yes | 
+| etag | Sha512 digest values for file (it is not applicable for folder) | string | no |
+| child | Contents of the folder (not applicable for type file) | Array of objects | no |
+
+ ##### 6.8.2.4 Sample Response JSON
+ TODO : Update ASAP
+ ##### 6.8.2.5 Response Codes
+ TODO : Update ASAP
+
+#### 6.8.6.	PublishNodeInventory
+ * API : 
+ * Description : 
+ * Reference :
+ * Sample URL : 
+ * Method :
+
+ ##### 6.8.2.1 Request Header
+| Header | Value | Description |
+| :--- | :--- | :--- |
+|Authorization | Bearer access-token | Authentication token received as part of Section 6.8.1 |
+| OperationType | GetAvailableContent | Specify that the RN is enquiring the list of Files and Folders at the SIS |
+| X-Node-Id | node-id | Unique RN identifier |
+| subFolder | folder-or-area | [Optional] To get the files information of particular sub folder/area on SIS. If this parameter is not provided, entire list of files on SIS including Inbound and Outbound areas will be provided. Subfolder accepts comma separated area names |
+
+ ##### 6.8.2.2 Request Body
+    None
+ ##### 6.8.2.3 Response Schema 
+ 
+| Parameter | Description | Datatype | Mandatory |
+| :--- | :--- | :--- | :--- |
+| name | name of the file/folder | string | yes |
+| type | Whether it is file or folder | string | yes |
+| size | File or folder size | Integer | yes |
+| timestamp | Created or updated time stamp value (Unix time stamp format) | Integer | yes |
+| path | Relative path from the tail number | string | yes | 
+| etag | Sha512 digest values for file (it is not applicable for folder) | string | no |
+| child | Contents of the folder (not applicable for type file) | Array of objects | no |
+
+ ##### 6.8.2.4 Sample Response JSON
+ TODO : Update ASAP
+ ##### 6.8.2.5 Response Codes
+ TODO : Update ASAP
+
+#### 6.8.7.	PublishTransferStatus
+ * API : 
+ * Description : 
+ * Reference :
+ * Sample URL : 
+ * Method :
+
+ ##### 6.8.2.1 Request Header
+| Header | Value | Description |
+| :--- | :--- | :--- |
+|Authorization | Bearer access-token | Authentication token received as part of Section 6.8.1 |
+| OperationType | GetAvailableContent | Specify that the RN is enquiring the list of Files and Folders at the SIS |
+| X-Node-Id | node-id | Unique RN identifier |
+| subFolder | folder-or-area | [Optional] To get the files information of particular sub folder/area on SIS. If this parameter is not provided, entire list of files on SIS including Inbound and Outbound areas will be provided. Subfolder accepts comma separated area names |
+
+ ##### 6.8.2.2 Request Body
+    None
+ ##### 6.8.2.3 Response Schema 
+ 
+| Parameter | Description | Datatype | Mandatory |
+| :--- | :--- | :--- | :--- |
+| name | name of the file/folder | string | yes |
+| type | Whether it is file or folder | string | yes |
+| size | File or folder size | Integer | yes |
+| timestamp | Created or updated time stamp value (Unix time stamp format) | Integer | yes |
+| path | Relative path from the tail number | string | yes | 
+| etag | Sha512 digest values for file (it is not applicable for folder) | string | no |
+| child | Contents of the folder (not applicable for type file) | Array of objects | no |
+
+ ##### 6.8.2.4 Sample Response JSON
+ TODO : Update ASAP
+ ##### 6.8.2.5 Response Codes
+ TODO : Update ASAP
+
+#### 6.8.8.	PublishValidationResult
+ * API : 
+ * Description : 
+ * Reference :
+ * Sample URL : 
+ * Method :
+
+ ##### 6.8.2.1 Request Header
+| Header | Value | Description |
+| :--- | :--- | :--- |
+|Authorization | Bearer access-token | Authentication token received as part of Section 6.8.1 |
+| OperationType | GetAvailableContent | Specify that the RN is enquiring the list of Files and Folders at the SIS |
+| X-Node-Id | node-id | Unique RN identifier |
+| subFolder | folder-or-area | [Optional] To get the files information of particular sub folder/area on SIS. If this parameter is not provided, entire list of files on SIS including Inbound and Outbound areas will be provided. Subfolder accepts comma separated area names |
+
+ ##### 6.8.2.2 Request Body
+    None
+ ##### 6.8.2.3 Response Schema 
+ 
+| Parameter | Description | Datatype | Mandatory |
+| :--- | :--- | :--- | :--- |
+| name | name of the file/folder | string | yes |
+| type | Whether it is file or folder | string | yes |
+| size | File or folder size | Integer | yes |
+| timestamp | Created or updated time stamp value (Unix time stamp format) | Integer | yes |
+| path | Relative path from the tail number | string | yes | 
+| etag | Sha512 digest values for file (it is not applicable for folder) | string | no |
+| child | Contents of the folder (not applicable for type file) | Array of objects | no |
+
+ ##### 6.8.2.4 Sample Response JSON
+ TODO : Update ASAP
+ ##### 6.8.2.5 Response Codes
+ TODO : Update ASAP
